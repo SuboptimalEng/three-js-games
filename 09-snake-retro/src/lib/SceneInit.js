@@ -48,7 +48,9 @@ export default class SceneInit {
     });
 
     this.renderer.setSize(window.innerWidth, window.innerHeight);
-    document.body.appendChild(this.renderer.domElement);
+    if (!canvas) {
+      document.body.appendChild(this.renderer.domElement);
+    }
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
 
@@ -76,7 +78,8 @@ export default class SceneInit {
     });
 
     // if window resizes
-    window.addEventListener('resize', () => this.onWindowResize(), false);
+    this.onWindowResizeBound = () => this.onWindowResize();
+    window.addEventListener('resize', this.onWindowResizeBound, false);
 
     // NOTE: Render target.
     const rtFov = 75;
@@ -137,9 +140,7 @@ export default class SceneInit {
   }
 
   animate() {
-    // NOTE: Window is implied.
-    // requestAnimationFrame(this.animate.bind(this));
-    window.requestAnimationFrame(this.animate.bind(this));
+    this.animationFrameId = window.requestAnimationFrame(this.animate.bind(this));
     this.render();
     this.stats.update();
     this.controls.update();
@@ -156,5 +157,26 @@ export default class SceneInit {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    if (this.composer) {
+      this.composer.setSize(window.innerWidth, window.innerHeight);
+    }
+  }
+
+  destroy() {
+    if (this.animationFrameId) {
+      window.cancelAnimationFrame(this.animationFrameId);
+    }
+    if (this.onWindowResizeBound) {
+      window.removeEventListener('resize', this.onWindowResizeBound);
+    }
+    if (this.stats && this.stats.dom && this.stats.dom.parentNode) {
+      this.stats.dom.parentNode.removeChild(this.stats.dom);
+    }
+    if (this.controls && this.controls.dispose) {
+      this.controls.dispose();
+    }
+    if (this.renderer && this.renderer.dispose) {
+      this.renderer.dispose();
+    }
   }
 }
