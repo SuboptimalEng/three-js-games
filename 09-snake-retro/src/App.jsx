@@ -15,9 +15,10 @@ function App() {
     // test.scene.add(snakeGame.sgg);
     test.rtScene.add(snakeGame.sgg);
 
+    let animationFrameId;
     const animate = (t) => {
       snakeGame.loop(t);
-      requestAnimationFrame(animate);
+      animationFrameId = requestAnimationFrame(animate);
     };
     animate();
 
@@ -49,6 +50,9 @@ function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
+      cancelAnimationFrame(animationFrameId);
+      gui.destroy();
+      test.destroy();
     };
   }, []);
   return (

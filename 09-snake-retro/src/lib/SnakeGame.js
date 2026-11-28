@@ -225,14 +225,26 @@ export default class SnakeGame {
   }
 
   clearSnackGroup() {
+    this.snackGroup.children.forEach((child) => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) child.material.dispose();
+    });
     this.snackGroup.clear();
   }
 
   clearSnakeGroup() {
+    this.snakeGroup.children.forEach((child) => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) child.material.dispose();
+    });
     this.snakeGroup.clear();
   }
 
   clearBoardGroup() {
+    this.boardGroup.children.forEach((child) => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) child.material.dispose();
+    });
     this.boardGroup.clear();
   }
 }
